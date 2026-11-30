@@ -7,7 +7,6 @@ import 'package:http/http.dart' as http;
 
 import '../stringguard_flutter_platform_interface.dart';
 
-/// The outcome of [StringGuardClient.establishSession].
 class SessionResult {
   final String decision;
   final String? sessionToken;
@@ -21,7 +20,6 @@ class SessionResult {
     this.reasons = const [],
   });
 
-  /// True when the backend issued a usable session (not a DENY).
   bool get allowed => sessionToken != null && decision != 'DENY';
 
   @override
@@ -29,7 +27,6 @@ class SessionResult {
       'hasToken=${sessionToken != null}, reasons=$reasons)';
 }
 
-/// Thrown when an `/attest/*` call returns a non-2xx response.
 class StringGuardHttpException implements Exception {
   final String path;
   final int status;
@@ -39,12 +36,6 @@ class StringGuardHttpException implements Exception {
   String toString() => 'StringGuard HTTP $status on $path: $body';
 }
 
-/// One-call client for the StringGuard attestation protocol: it runs
-/// challenge → attest → verify to get a session token, and builds the signed
-/// envelope for each sensitive request — producing exactly the wire shapes the
-/// backend expects, so integrators don't hand-roll base64/sha256/nonce glue and
-/// can't drift from the protocol. Deliberately small: no retries or caching;
-/// the app decides when to ask for a token.
 class StringGuardClient {
   StringGuardClient({
     required this.baseUrl,
@@ -62,14 +53,6 @@ class StringGuardClient {
   final StringguardFlutterPlatform _platform;
   final _rng = Random.secure();
 
-  /// challenge → native attest + guardReport → verify. Returns the backend's
-  /// decision and (on success) a short-lived session token.
-  ///
-  /// This creates a new hardware key, and on iOS it calls Apple, which limits
-  /// how often an app may do so. Call it once at startup and use
-  /// [refreshSession] for every token after that.
-  ///
-  /// [platform] defaults to the platform the app is running on.
   Future<SessionResult> establishSession({
     required String deviceId,
     String? platform,
@@ -94,14 +77,6 @@ class StringGuardClient {
     }));
   }
 
-  /// A new session token from the key attested by [establishSession], without
-  /// a new attestation: the device signs a fresh challenge with that key.
-  /// Neither a new hardware key nor a call to Apple is needed.
-  ///
-  /// Call it when the token expires or your backend rejects it. Pass the same
-  /// [deviceId] as to [establishSession]. When the device has no attested key
-  /// yet, or the service does not accept the proof, it falls back to
-  /// [establishSession], so it is always safe to call.
   Future<SessionResult> refreshSession({
     required String deviceId,
     String? platform,
@@ -134,10 +109,6 @@ class StringGuardClient {
     return result;
   }
 
-  /// Builds the signed request envelope (ready to POST) binding this request to
-  /// the attested key. Hashes [body], uses a fresh nonce + timestamp, and signs
-  /// via the native key. Returns null when the device cannot sign (no attested
-  /// key / unsupported platform) — the caller decides whether to proceed.
   Future<Map<String, Object?>?> signedRequest({
     required String sessionToken,
     required String method,
@@ -168,7 +139,6 @@ class StringGuardClient {
     };
   }
 
-  /// Releases the underlying HTTP client (if this client created it).
   void close() => _http.close();
 
   static String get _currentPlatform => defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
@@ -197,9 +167,6 @@ class StringGuardClient {
         reasons: ((body['reasons'] as List?) ?? const []).cast<String>(),
       );
 
-  /// The licence id, which a device proof is bound to. The licence token is
-  /// `payload.signature`, and the payload is `v2|id|holder|expiry` with each
-  /// text field base64url-encoded.
   String _licenceId() {
     final payload = licenseToken.split('.').first;
     final fields = utf8.decode(base64Url.decode(base64Url.normalize(payload))).split('|');

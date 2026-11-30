@@ -15,19 +15,12 @@ import io.flutter.plugin.common.MethodChannel.Result
 import io.flutter.plugin.common.StandardMethodCodec
 import java.security.KeyStore
 
-/** StringguardFlutterPlugin */
 class StringguardFlutterPlugin :
     FlutterPlugin,
     MethodCallHandler {
-    // The MethodChannel that will the communication between Flutter and native Android
-    //
-    // This local reference serves to register the plugin with the Flutter Engine and unregister it
-    // when the Flutter Engine is detached from the Activity
     private lateinit var channel: MethodChannel
 
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
-        // Key generation, StrongBox in particular, can take seconds. Handling
-        // calls on a background task queue keeps that off the UI thread.
         val messenger = flutterPluginBinding.binaryMessenger
         channel = MethodChannel(
             messenger,
@@ -44,7 +37,6 @@ class StringguardFlutterPlugin :
     ) {
         when (call.method) {
             "guardReport" -> {
-                // Set the root-is-suspicious policy if the caller passed one.
                 (call.argument<Boolean>("rootIsSuspicious"))?.let { Guard.rootIsSuspicious = it }
                 val r = Guard.report()
                 result.success(
@@ -64,7 +56,6 @@ class StringguardFlutterPlugin :
                         result.success(mapOf("supported" to true, "derChain" to o.derChain, "strongBox" to o.strongBox))
                     is AttestationOutcome.Unsupported ->
                         result.success(mapOf("supported" to false, "reason" to o.reason))
-                    // App Attest is iOS-only; Android never produces it.
                     is AttestationOutcome.AppAttest ->
                         result.success(mapOf("supported" to false, "reason" to "unexpected App Attest outcome on Android"))
                 }
@@ -90,8 +81,6 @@ class StringguardFlutterPlugin :
                 result.success(sig)
             }
             "deviceChain" -> {
-                // The chain of the key attested earlier, for /attest/prove. Reading
-                // it generates nothing, so a refresh costs no new hardware key.
                 val alias = deviceKeyAlias(call.argument<String>("tenantId")!!)
                 val chain = runCatching {
                     KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.getCertificateChain(alias)

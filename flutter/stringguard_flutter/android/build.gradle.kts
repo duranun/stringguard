@@ -19,7 +19,7 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        mavenLocal() // honours a locally published StringGuard build, if present
+        mavenLocal()
     }
 }
 
@@ -74,9 +74,7 @@ kotlin {
 }
 
 dependencies {
-    // StringGuard RASP runtime — the jvm artifact runs on Android via reflection.
     implementation("com.stringguard:guard-jvm:1.0.0")
-    // StringGuard attestation client (KeyStore attest + request/proof signing).
     implementation("com.stringguard:attest-core-jvm:1.0.0")
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.mockito:mockito-core:5.0.0")

@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 
 import 'stringguard_flutter_platform_interface.dart';
 
-/// Method-channel implementation of [StringguardFlutterPlatform].
 class MethodChannelStringguardFlutter extends StringguardFlutterPlatform {
   @visibleForTesting
   final methodChannel = const MethodChannel('stringguard_flutter');
