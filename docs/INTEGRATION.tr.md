@@ -1144,11 +1144,20 @@ oluşturulacak bir hesap yoktur.
   engellenen, şüpheli işaretlenen ya da tehdit raporlayan cihazlar, cihaz başına
   bir satır.
 - **Lisanslar**: her lisans, cihazların eşleşmesi gereken uygulama kimliği ve
-  onu kullanmış cihazlar, her birinin en son ne zaman görüldüğüyle. Buradan
-  lisans ekleyin, güncelleyin, iptal edin ya da kaybolan veya değiştirilen bir
-  cihazı kaldırın.
+  onu kullanmış cihazlar, her birinin en son ne zaman görüldüğüyle. Her paket
+  adı, imza parmak izi ve Apple app ID ayrı bir satırdır: tek tek ekleyip
+  kaldırırsınız, diğerleri olduğu gibi kalır. Buradan lisansı iptal edin ya da
+  kaybolan veya değiştirilen bir cihazı kaldırın. Değişiklik geçmişi lisansın
+  her kayıtlı hâlini listeler, istediğinize geri dönebilirsiniz.
 - **Güvenlik olayları**: her cihaz kontrolünde ne olduğu ve neden; varsayılan
-  olarak yalnızca sorunlar. Operatör değişiklikleri altta ayrıca listelenir.
+  olarak yalnızca sorunlar. Her cihazın platformu, Android'de ayrıca OS sürümü,
+  güvenlik yaması ve key'inin nerede tutulduğu görünür. İmzası yüzünden
+  reddedilen bir build, imzalandığı sertifikayı gösterir: build sizinse
+  eklemeniz gereken parmak izi budur. Operatör değişiklikleri, ekledikleri ya
+  da kaldırdıkları değerlerle birlikte altta ayrıca listelenir.
+
+Her değişiklik önce sorar: sayfadaki buton yalnızca neyin değişeceğini yazan
+bir onay sayfası açar, değişikliği oradaki buton yapar.
 
 Erişmeden önce bilmeniz gereken iki şey:
 
@@ -1165,7 +1174,9 @@ Her çağrı `Authorization: Bearer $SG_ADMIN_TOKEN` taşır.
 
 | | |
 |---|---|
-| `PUT /admin/licences/{id}` | Lisans ekler veya günceller: attestation'ların eşleşmesi gereken uygulama kimliği. |
+| `PUT /admin/licences/{id}` | Lisans ekler ya da bütünüyle değiştirir: attestation'ların eşleşmesi gereken uygulama kimliği. |
+| `POST /admin/licences/{id}/{liste}` | Tek bir değer ekler, `{"value":"..."}`, diğerlerine dokunmaz. `{liste}`: `packages`, `signing-certs` ya da `apple-app-ids`. |
+| `DELETE /admin/licences/{id}/{liste}/{değer}` | Tek bir değeri kaldırır. Android paketi olan bir lisansın son parmak izi kaldırılamaz (409). |
 | `GET /admin/licences` | Katalog; her lisansı kaç cihazın kullandığı ve iptal edilip edilmediğiyle. |
 | `POST /admin/licences/{id}/revoke` | İptal eder. Herhangi bir cihazdan gelen bir sonraki çağrıda etkili olur. |
 | `GET /admin/licences/{id}/devices` | Lisansı kullanmış cihazlar. |

@@ -25,7 +25,8 @@ covered below.
 | --- | --- | --- | --- | --- |
 | License identifier | `licenseId`, `licenseToken` | Issued by StringGuard to the customer | License token verified transiently; `licenseId` stored in catalog + audit | Identify the commercial license |
 | Device identifier | `integrity.deviceId` | Client-supplied, opaque | Stored (device-key map, audit) | **Pseudonymous**: tells devices apart in the device list and the decision log; not a security boundary |
-| App identity | `packageName`, `signingCertSha256` | Read from the signed attestation | Compared transiently; not persisted as such | Bind the session to the licensed app |
+| App identity | `packageName`, `signingCertSha256` | Read from the signed attestation | In the audit decision record: the package names and signing-certificate SHA-256 the attestation named | Bind the session to the licensed app; show which build a refused device was running |
+| Device facts | platform; on Android also OS version, security patch level, key storage (StrongBox, TEE or software) | Platform as the client names it; the rest read from the signed attestation | In the audit decision record only | Tell devices apart in the decision log |
 | Attested device key | attestation leaf public key | Android hardware attestation chain | Leaf **public** key stored per license+device | Request binding + key rotation audit |
 | Attestation chain | `attestationChainB64` (DER certs) | Device KeyStore | **Not persisted**: verified transiently, then discarded | Prove hardware-backed key |
 | Integrity signals | `debuggerAttached`, `rootDetected`, `hookingDetected`, `ts` | On-device `guard` | In the audit decision record only | Risk-tier the session |

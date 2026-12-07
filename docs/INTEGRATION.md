@@ -1136,10 +1136,20 @@ It has three pages:
   were blocked, marked suspicious or reported a threat in the last 24 hours,
   one line per device.
 - **Licences** — each licence, the app identity devices must match, and the
-  devices that have used it with when each was last seen. Add, update or revoke
-  a licence here, or remove a device that was lost or replaced.
+  devices that have used it with when each was last seen. Each package name,
+  signing fingerprint and Apple app ID is a row of its own: add or remove them
+  one at a time, and the others stay as they are. Revoke a licence here, or
+  remove a device that was lost or replaced. The change history lists every
+  saved state of the licence, and you can go back to any of them.
 - **Security events** — what happened on each device check and why, problems
-  only by default. Operator changes are listed separately underneath.
+  only by default. Each device shows its platform and, on Android, its OS
+  version, security patch and where its key is kept. A build refused for its
+  signature shows the certificate it was signed with: if the build is yours,
+  that is the fingerprint to add. Operator changes are listed separately
+  underneath, with the values they added or removed.
+
+Every change asks first: the button on the page opens a confirmation that names
+what will change, and only the button there makes the change.
 
 Two things to know before you reach it:
 
@@ -1157,7 +1167,9 @@ Every call carries `Authorization: Bearer $SG_ADMIN_TOKEN`.
 
 | | |
 |---|---|
-| `PUT /admin/licences/{id}` | Add or update a licence: the app identity attestations must match. |
+| `PUT /admin/licences/{id}` | Add a licence, or replace one whole: the app identity attestations must match. |
+| `POST /admin/licences/{id}/{list}` | Add one value, `{"value":"..."}`, keeping the others. `{list}` is `packages`, `signing-certs` or `apple-app-ids`. |
+| `DELETE /admin/licences/{id}/{list}/{value}` | Remove one value. The last fingerprint of a licence with an Android package cannot be removed (409). |
 | `GET /admin/licences` | The catalogue, with how many devices have used each licence and whether it is revoked. |
 | `POST /admin/licences/{id}/revoke` | Revoke. Takes effect on the next call from any device. |
 | `GET /admin/licences/{id}/devices` | The devices that have used the licence. |
