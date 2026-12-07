@@ -70,7 +70,7 @@ end-users must cover.
 | Nonces | Transient; expire at TTL, and loss on restart is acceptable |
 | Attestation chains | Not retained; discarded after verification |
 | License catalog / device keys | Lifetime of the license; deleted on license termination |
-| Audit log | Per the deployment's retention policy; a bounded window (for example 90 to 365 days) with rotation is recommended |
+| Audit log | Daily files, compressed after the day ends and deleted after `SG_AUDIT_RETENTION_DAYS` (30 by default); set it to the deployment's retention policy |
 
 The catalogue, device keys and revocations are held in the
 service's data directory and survive a restart, so retention is a property of

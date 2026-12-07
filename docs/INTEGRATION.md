@@ -1069,6 +1069,7 @@ All configuration is read from the environment.
 | `SG_ADMIN_TOKEN` | The operator credential — used by both the API and the dashboard. At least 32 random characters. |
 | `SG_DASHBOARD` | Set to `off` to serve the API without the dashboard. |
 | `SG_AUDIT_LOG` | Path to the decision log. Omit it and no log is written. |
+| `SG_AUDIT_RETENTION_DAYS` | Days the decision log is kept. Defaults to 30. |
 | `SG_SESSION_TTL_MS` | How long a session token stays valid. Defaults to 15 minutes. |
 | `SG_RATE_PER_MIN` | Requests per minute per caller address on the device API. Defaults to 600. Mobile carriers and company networks put many devices behind one address; a device makes at most four requests per session. Raise it if your users share addresses in large numbers. A refused request gets `429` with `Retry-After`. |
 | `SG_TRUSTED_PROXIES` | The IP addresses your reverse proxy connects from, comma-separated (for example `127.0.0.1`). Rate limiting then counts the caller the proxy reports in `X-Forwarded-For`; without it, every request behind the proxy counts as one caller. |
@@ -1213,6 +1214,15 @@ recent problems and links to the same view narrowed to that licence. It needs
 `SG_AUDIT_LOG` set; without it the page says so rather than showing an empty
 table.
 
+The log is kept in daily files. At the first check of a new day (UTC) the
+current file is moved aside as `<name>.<date>` and compressed to `.gz`; files
+older than `SG_AUDIT_RETENTION_DAYS` are deleted. Checks that need attention --
+refusals, flags, reports and operator changes -- are also written to
+`<name>.attention`, which is what the dashboard reads, so its pages stay fast
+however many devices pass their checks. **All** on the Security events page
+shows the latest checks of the day, passing ones included. A licence's device
+list is shown 50 at a time and can be searched by device ID.
+
 Debugger, hooking and root findings appear in each check's reasons, per device
 and per licence. To record one that happens later in a session, the app can
 report it as it happens:
@@ -1238,7 +1248,7 @@ runtime guard section.
 | Keeping the root certificate files current | Google and Apple publish new ones from time to time; without them, genuine devices are rejected. |
 | Backups of the data directory | Losing it loses your catalogue and your device history. |
 | Capacity | Size the one instance for your traffic — `SG_THREADS` and its memory limit, not more replicas. |
-| Audit-log retention | Per your own policy. |
+| Audit-log retention | `SG_AUDIT_RETENTION_DAYS`, 30 days by default; set it to your own policy. |
 
 One habit worth adopting from the start: **rotate session keys by adding, not
 replacing.** Add the new current key, keep the old one for verification, and

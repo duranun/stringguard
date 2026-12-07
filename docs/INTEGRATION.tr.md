@@ -1076,6 +1076,7 @@ Tüm konfigürasyon environment'tan okunur.
 | `SG_ADMIN_TOKEN` | Operatör credential'ı; hem API hem dashboard kullanır. En az 32 rastgele karakter. |
 | `SG_DASHBOARD` | Dashboard olmadan yalnızca API sunmak için `off`. |
 | `SG_AUDIT_LOG` | Karar log'unun yolu. Verilmezse log yazılmaz. |
+| `SG_AUDIT_RETENTION_DAYS` | Karar log'unun kaç gün saklanacağı. Varsayılan 30. |
 | `SG_SESSION_TTL_MS` | Session token'ın ne kadar geçerli kalacağı. Varsayılan 15 dakika. |
 | `SG_RATE_PER_MIN` | Cihaz API'sinde çağıran adresi başına dakikalık request sayısı. Varsayılan 600. Mobil operatörler ve şirket ağları çok sayıda cihazı tek adresin arkasına koyar; bir cihaz session başına en fazla dört request yapar. Kullanıcılarınız adresleri büyük sayılarla paylaşıyorsa artırın. Reddedilen request `429` ve `Retry-After` alır. |
 | `SG_TRUSTED_PROXIES` | Reverse proxy'nizin bağlandığı IP adresleri, virgülle ayrılmış (örneğin `127.0.0.1`). Rate limiting bu durumda proxy'nin `X-Forwarded-For` ile bildirdiği çağıranı sayar; ayarlanmazsa proxy arkasındaki bütün request'ler tek çağıran sayılır. |
@@ -1220,6 +1221,15 @@ son sorunlarını gösterir ve aynı görünümün o lisansa daraltılmış hali
 bağlanır. `SG_AUDIT_LOG` ayarlı olmalıdır; değilse sayfa boş bir tablo
 göstermek yerine bunu söyler.
 
+Log günlük dosyalarda tutulur. Yeni bir günün (UTC) ilk kontrolünde mevcut
+dosya `<ad>.<tarih>` olarak kenara alınır ve `.gz` olarak sıkıştırılır;
+`SG_AUDIT_RETENTION_DAYS`'ten eski dosyalar silinir. İlgi gerektiren kontroller
+(retler, flag'ler, raporlar ve operatör değişiklikleri) ayrıca
+`<ad>.attention` dosyasına yazılır. Dashboard bu dosyayı okur; böylece kaç
+cihaz kontrolden geçerse geçsin sayfalar hızlı kalır. Güvenlik olayları
+sayfasındaki **Tümü**, geçenler dahil günün son kontrollerini gösterir. Bir
+lisansın cihaz listesi 50'şer gösterilir ve cihaz kimliğiyle aranabilir.
+
 Debugger, hooking ve root bulguları her kontrolün sebeplerinde, cihaz ve lisans
 bazında görünür. Session'ın ilerleyen bir anında olanı kaydetmek için uygulama
 onu olduğu anda raporlayabilir:
@@ -1246,7 +1256,7 @@ kullanın.
 | Root sertifika dosyalarını güncel tutmak | Google ve Apple zaman zaman yenilerini yayınlar; onlar olmadan gerçek cihazlar reddedilir. |
 | Data dizininin backup'ı | Kaybederseniz kataloğunuzu ve cihaz geçmişinizi kaybedersiniz. |
 | Kapasite | Tek instance'ı trafiğinize göre boyutlandırın: `SG_THREADS` ve bellek limiti, daha fazla replica değil. |
-| Audit log saklama süresi | Kendi policy'nize göre. |
+| Audit log saklama süresi | `SG_AUDIT_RETENTION_DAYS`, varsayılan 30 gün; kendi policy'nize göre ayarlayın. |
 
 Baştan edinmeye değer bir alışkanlık: **session key'lerini değiştirirken
 silmeyin, ekleyin.** Yeni key'i current olarak ekleyin, eskisini doğrulama için
