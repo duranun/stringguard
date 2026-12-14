@@ -1214,6 +1214,13 @@ recent problems and links to the same view narrowed to that licence. It needs
 `SG_AUDIT_LOG` set; without it the page says so rather than showing an empty
 table.
 
+Requests turned away before any check are logged too, as **Refused**
+(`REJECTED`): a licence that is unknown, expired or revoked, a request that
+could not be read, a body that is too large, or too many requests from one
+address (logged once a minute, not once per request). The licence is named
+only when its token verified. So an app that keeps being turned away shows up
+here, and an app that never shows up is not calling the service at all.
+
 The log is kept in daily files. At the first check of a new day (UTC) the
 current file is moved aside as `<name>.<date>` and compressed to `.gz`; files
 older than `SG_AUDIT_RETENTION_DAYS` are deleted. Checks that need attention --

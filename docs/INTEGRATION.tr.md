@@ -1221,6 +1221,14 @@ son sorunlarını gösterir ve aynı görünümün o lisansa daraltılmış hali
 bağlanır. `SG_AUDIT_LOG` ayarlı olmalıdır; değilse sayfa boş bir tablo
 göstermek yerine bunu söyler.
 
+Hiçbir kontrole gelmeden geri çevrilen istekler de **Geri çevrildi**
+(`REJECTED`) olarak log'a yazılır: tanımsız, süresi dolmuş ya da iptal edilmiş
+bir lisans, okunamayan bir istek, fazla büyük bir gövde ya da aynı adresten
+gelen çok fazla istek (her istek için değil, dakikada bir kez yazılır). Lisans
+yalnızca token'ı doğrulandıysa adıyla yazılır. Böylece sürekli geri çevrilen
+bir uygulama burada görünür; burada hiç görünmeyen bir uygulama ise servisi
+hiç çağırmıyordur.
+
 Log günlük dosyalarda tutulur. Yeni bir günün (UTC) ilk kontrolünde mevcut
 dosya `<ad>.<tarih>` olarak kenara alınır ve `.gz` olarak sıkıştırılır;
 `SG_AUDIT_RETENTION_DAYS`'ten eski dosyalar silinir. İlgi gerektiren kontroller
