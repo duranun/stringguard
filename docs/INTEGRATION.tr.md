@@ -1017,6 +1017,7 @@ Servis sizin altyapınızda çalışır; cihaz trafiği ve aşağıdaki kayıtla
 | Java | 17 veya üstü. Bulduğu runtime çok eskiyse servis bunu açıkça söyler. |
 | Bir data dizini | Yazılabilir, restart'tan sonra da duran bir storage'da ve **backup'larınıza dahil**. Lisans kataloğunuzu ve uygulamanızı kullanmış cihazların listesini tutar. |
 | Önünde TLS | Servis kendi ingress'inizin arkasında durmayı bekler ve ona plain HTTP konuşur. |
+| Request'i önce tamamen okuyan bir proxy | **İsteğe bağlı değil.** Proxy, request body'sini tamamen okuduktan sonra servise iletmeli ve yavaş gönderen client'ları timeout'a düşürmeli. Aksi halde body'sini byte byte gönderen birkaç client bütün worker thread'leri tutar ve servis cevap veremez hale gelir. nginx bunu varsayılan olarak yapar (`proxy_request_buffering on`, `client_body_timeout`); Caddy'de `reverse_proxy` içine `request_buffers 64KB` ve server'ın `read_body` timeout'unu ayarlayın. Servis de bir request'ten 30 saniye sonra vazgeçer (değiştirmek için `JAVA_OPTS` içine `-Dsun.net.httpserver.maxReqTime=<saniye>`); bu, tek bir yavaş client'ın bir thread'i ne kadar tutacağını sınırlar ama kaç bağlantı açacağını sınırlamaz. |
 | Attestation root'ları | Google hardware attestation root'ları ve Apple App Attest root'u, [10.7.2](#1072-kurulum)'deki gibi indirilir. En az biri olmadan servis başlamaz. |
 | Session imzalama key'leri | [10.7.2](#1072-kurulum)'deki gibi servis üretir, siz secret store'unuzda saklarsınız. Backend'iniz session token'ları bunlara karşılık gelen public key'lerle doğrular. |
 
@@ -1260,6 +1261,7 @@ kullanın.
 | | |
 |---|---|
 | TLS termination ve gerçek client adresinin iletilmesi (`SG_TRUSTED_PROXIES`) | Rate limiting proxy başına değil çağıran başına saysın diye. |
+| Request'lerin proxy'de, süre sınırıyla, tamamen okunması | Yavaş client'lar servisin thread'lerini değil proxy'yi beklesin diye ([10.7.1](#1071-gerekenler)). |
 | Session imzalama private key'lerinin saklanması | Policy'niz gerektiriyorsa environment yerine bir KMS veya HSM. |
 | Root sertifika dosyalarını güncel tutmak | Google ve Apple zaman zaman yenilerini yayınlar; onlar olmadan gerçek cihazlar reddedilir. |
 | Data dizininin backup'ı | Kaybederseniz kataloğunuzu ve cihaz geçmişinizi kaybedersiniz. |
