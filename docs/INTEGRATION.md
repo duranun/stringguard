@@ -1073,7 +1073,7 @@ All configuration is read from the environment.
 | `SG_AUDIT_RETENTION_DAYS` | Days the decision log is kept. Defaults to 30. |
 | `SG_SESSION_TTL_MS` | How long a session token stays valid. Defaults to 15 minutes. |
 | `SG_RATE_PER_MIN` | Requests per minute per caller address on the device API. Defaults to 600. Mobile carriers and company networks put many devices behind one address; a device makes at most four requests per session. Raise it if your users share addresses in large numbers. A refused request gets `429` with `Retry-After`. |
-| `SG_TRUSTED_PROXIES` | The IP addresses your reverse proxy connects from, comma-separated (for example `127.0.0.1`). Rate limiting then counts the caller the proxy reports in `X-Forwarded-For`; without it, every request behind the proxy counts as one caller. |
+| `SG_TRUSTED_PROXIES` | The IP addresses or CIDR ranges your reverse proxy connects from, comma-separated (for example `127.0.0.1`, or `10.0.0.0/16` for a cloud load balancer whose addresses change). Rate limiting then counts the caller the proxy reports in `X-Forwarded-For`; without it, every request behind the proxy counts as one caller. |
 | `SG_THREADS` | Request concurrency. Sized from the host by default. |
 | `SG_ALLOW_APPLE_DEVELOPMENT` | Leave unset. Enabling it in production is refused. |
 
@@ -1105,6 +1105,12 @@ bin/stringguard-attest run
 checks, and devices then fail as if at random. A second instance started on the
 same data directory refuses to start. For redundancy, let your orchestrator
 restart the single instance rather than running two.
+
+On a container platform, deploy by stopping the old instance before starting
+the new one; a rolling deploy that overlaps them leaves the new one refusing to
+start. On Amazon ECS that is a minimum healthy percent of 0 and a maximum
+percent of 100. Keep the data directory on persistent storage (on Fargate, an
+EFS volume), or every restart loses the catalogue.
 
 Two endpoints are there for your orchestrator:
 

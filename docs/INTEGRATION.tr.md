@@ -1080,7 +1080,7 @@ Tüm konfigürasyon environment'tan okunur.
 | `SG_AUDIT_RETENTION_DAYS` | Karar log'unun kaç gün saklanacağı. Varsayılan 30. |
 | `SG_SESSION_TTL_MS` | Session token'ın ne kadar geçerli kalacağı. Varsayılan 15 dakika. |
 | `SG_RATE_PER_MIN` | Cihaz API'sinde çağıran adresi başına dakikalık request sayısı. Varsayılan 600. Mobil operatörler ve şirket ağları çok sayıda cihazı tek adresin arkasına koyar; bir cihaz session başına en fazla dört request yapar. Kullanıcılarınız adresleri büyük sayılarla paylaşıyorsa artırın. Reddedilen request `429` ve `Retry-After` alır. |
-| `SG_TRUSTED_PROXIES` | Reverse proxy'nizin bağlandığı IP adresleri, virgülle ayrılmış (örneğin `127.0.0.1`). Rate limiting bu durumda proxy'nin `X-Forwarded-For` ile bildirdiği çağıranı sayar; ayarlanmazsa proxy arkasındaki bütün request'ler tek çağıran sayılır. |
+| `SG_TRUSTED_PROXIES` | Reverse proxy'nizin bağlandığı IP adresleri veya CIDR aralıkları, virgülle ayrılmış (örneğin `127.0.0.1`; adresleri değişen bir cloud load balancer için `10.0.0.0/16`). Rate limiting bu durumda proxy'nin `X-Forwarded-For` ile bildirdiği çağıranı sayar; ayarlanmazsa proxy arkasındaki bütün request'ler tek çağıran sayılır. |
 | `SG_THREADS` | Request eşzamanlılığı. Varsayılan olarak host'a göre belirlenir. |
 | `SG_ALLOW_APPLE_DEVELOPMENT` | Ayarlamayın. Production'da açılması reddedilir. |
 
@@ -1113,6 +1113,12 @@ kontrolleri paylaşmaz; cihazlar rastgeleymiş gibi başarısız olmaya başlar.
 data dizininde başlatılan ikinci bir instance başlamayı reddeder. Yedeklilik
 için iki instance çalıştırmak yerine orchestrator'ınızın tek instance'ı yeniden
 başlatmasına izin verin.
+
+Container platformunda yeni instance'ı başlatmadan önce eskisini durdurarak
+deploy edin; ikisini üst üste bindiren rolling deploy'da yeni instance başlamayı
+reddeder. Amazon ECS'te bu, minimum healthy percent 0 ve maximum percent 100
+demektir. Data dizinini kalıcı bir depolamada tutun (Fargate'te bir EFS
+volume'u); yoksa her restart'ta katalog kaybolur.
 
 Orchestrator'ınız için iki endpoint vardır:
 
